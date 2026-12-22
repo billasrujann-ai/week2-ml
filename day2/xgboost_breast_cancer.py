@@ -86,3 +86,26 @@ plt.tight_layout()
 plot_path = OUT_DIR / "xgboost_feature_importance.png"
 plt.savefig(plot_path, dpi=150)
 print(f"\nSaved plot: {plot_path}")
+
+
+
+from sklearn.model_selection import GridSearchCV
+
+grid_xgb = GridSearchCV(
+    estimator=XGBClassifier(eval_metric="logloss", random_state=42),
+    param_grid={
+        "max_depth": [2, 3, 4, 6],
+        "n_estimators": [50, 100, 150, 200],
+    },
+    cv=5,
+    scoring="accuracy",
+    n_jobs=-1,
+)
+grid_xgb.fit(X_train_full, y_train_full)
+
+best_xgb = grid_xgb.best_estimator_
+test_acc = accuracy_score(y_test, best_xgb.predict(X_test))
+print("\n=== XGBoost GridSearchCV Bonus ===")
+print("Best Params:", grid_xgb.best_params_)
+print(f"Best 5-Fold CV Accuracy: {grid_xgb.best_score_:.4f}")
+print(f"Holdout Test Accuracy: {test_acc:.4f}")
